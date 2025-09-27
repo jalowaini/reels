@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reels Shorts Grid</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body{background:#0b0c10;color:#e6e6e6}
+    a, .page-link{color:#e6e6e6}
+    .card{background:#15171c;border:1px solid #22242a}
+    .card-header{border-bottom:1px dashed #2b2f36}
+    .video-wrap{position:relative;width:100%;aspect-ratio:9/16;overflow:hidden;border-radius:.75rem}
+    .video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+    .wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;background:linear-gradient( to bottom, rgba(0,0,0,.55), rgba(0,0,0,.35));color:#fff;font-weight:600;cursor:pointer;user-select:none}
+    .wm small{opacity:.9}
+    .badge-pill{border-radius:999px}
+    .share a{display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;border:1px solid #2b2f36;border-radius:999px;margin-inline-end:.35rem;opacity:.85}
+    .share a:hover{opacity:1;background:#20242b}
+    .alert-compat{position:sticky;top:0;z-index:1040}
+    .pagination .page-link{background:#15171c;border-color:#2b2f36}
+    .page-item.active .page-link{background:#0d6efd}
+  </style>
+</head>
+<body>
+  <noscript>
+    <div class="alert alert-warning rounded-0 text-center m-0">المتصفح لا يدعم JavaScript — لن تعمل الميزات التفاعلية.</div>
+  </noscript>
+
+  <div id="compat" class="alert alert-warning alert-compat d-none text-center rounded-0">قد لا يكون هذا المتصفح مدعومًا بالكامل. جرّب تحديثه أو استخدام متصفح حديث.</div>
+
+  <header class="container py-4">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <h1 class="h4 m-0">Reels / Shorts</h1>
+      <span class="badge text-bg-secondary badge-pill">6 لكل صفحة</span>
+    </div>
+  </header>
+
+  <main class="container pb-4">
+    <div id="grid" class="row g-4"></div>
+    <nav class="mt-4"><ul id="pager" class="pagination justify-content-center flex-wrap gap-2"></ul></nav>
+  </main>
+
+  <template id="cardTpl">
+    <div class="col-12 col-sm-6 col-lg-4">
+      <div class="card h-100 shadow-sm">
+        <div class="card-header py-2"><strong class="title text-truncate" title=""></strong></div>
+        <div class="card-body">
+          <div class="video-wrap">
+            <iframe loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <div class="wm">
+              <div>
+                <div class="mb-2"><i class="bi bi-play-circle fs-3"></i></div>
+                <div class="desc"></div>
+                <small class="d-block mt-2 opacity-75">انقر لإخفاء النص والتشغيل</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent border-0 pt-0">
+          <div class="share d-flex align-items-center flex-wrap">
+            <a class="wa"  target="_blank" title="WhatsApp" rel="noopener"><i class="bi bi-whatsapp"></i></a>
+            <a class="tg"  target="_blank" title="Telegram" rel="noopener"><i class="bi bi-telegram"></i></a>
+            <a class="x"   target="_blank" title="X" rel="noopener"><i class="bi bi-twitter-x"></i></a>
+            <a class="fb"  target="_blank" title="Facebook" rel="noopener"><i class="bi bi-facebook"></i></a>
+            <a class="li"  target="_blank" title="LinkedIn" rel="noopener"><i class="bi bi-linkedin"></i></a>
+            <a class="rd"  target="_blank" title="Reddit" rel="noopener"><i class="bi bi-reddit"></i></a>
+            <button class="btn btn-sm btn-outline-secondary ms-auto copy">نسخ الرابط</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- Bootstrap JS (for pagination focus/UX only) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+
+  <script>
+  // --- Minimal feature check & warning ---
+  (function(){
+    var ok = 'HTMLIFrameElement' in window && 'querySelector' in document && CSS && CSS.supports && CSS.supports('aspect-ratio: 1 / 1');
+    if(!ok){ document.getElementById('compat').classList.remove('d-none'); }
+  })();
+
+  // --- Data: put your video IDs/titles/descriptions here ---
+  const videos = [
+    {id:'5qap5aO4i9A', title:'Lofi Livestream Sample', desc:'نص وصفي: مثال بث مباشر (اختبار).'},
+    {id:'M7lc1UVf-VE', title:'YouTube IFrame API Demo', desc:'شرح موجز: مثال توضيحي من YouTube.'},
+    {id:'dQw4w9WgXcQ', title:'Classic Clip', desc:'مقطع قديم للتجربة.'},
+    {id:'ysz5S6PUM-U', title:'Big Buck Bunny Trailer', desc:'تجربة فيديو كرتوني.'},
+    {id:'aqz-KE-bpKQ', title:'Sintel Trailer', desc:'تجربة فيديو مفتوح المصدر.'},
+    {id:'hY7m5jjJ9mM', title:'Keyboard Cat', desc:'فيديو كلاسيكي قصير.'},
+    {id:'kxopViU98Xo', title:'OK Go - Treadmill', desc:'موسيقى/استعراض.'},
+    {id:'e-ORhEE9VVg', title:'Taylor Swift - Blank Space', desc:'فيديو موسيقي.'},
+    {id:'9bZkp7q19f0', title:'Gangnam Style', desc:'فيديو موسيقي شهير.'},
+    {id:'3JZ_D3ELwOQ', title:'Charlie bit my finger', desc:'كلاسيكي من يوتيوب.'}
+  ];
+
+  const pageSize = 6;
+  let current = 1;
+
+  const $grid  = document.getElementById('grid');
+  const $tpl   = document.getElementById('cardTpl');
+  const $pager = document.getElementById('pager');
+
+  const ytEmbed = id => `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1`; // base (no autoplay)
+  const ytShare = id => `https://youtu.be/${id}`;
+
+  function renderPage(n){
+    current = n;
+    $grid.innerHTML = '';
+    const start = (n-1)*pageSize;
+    const pageItems = videos.slice(start, start + pageSize);
+    pageItems.forEach(v => {
+      const node = $tpl.content.firstElementChild.cloneNode(true);
+      node.querySelector('.title').textContent = v.title;
+      node.querySelector('.title').setAttribute('title', v.title);
+      const iframe = node.querySelector('iframe');
+      iframe.dataset.src = ytEmbed(v.id); // lazy set, activate on first play
+      iframe.src = ytEmbed(v.id); // set immediately so embed is visible; remove this line if you prefer lazy only
+      node.querySelector('.desc').textContent = v.desc;
+
+      // Share links
+      const url = encodeURIComponent(ytShare(v.id));
+      const text= encodeURIComponent(v.title);
+      node.querySelector('.wa').href = `https://wa.me/?text=${text}%20${url}`;
+      node.querySelector('.tg').href = `https://t.me/share/url?url=${url}&text=${text}`;
+      node.querySelector('.x').href  = `https://twitter.com/intent/tweet?url=${url}&text=${text}`;
+      node.querySelector('.fb').href = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
+      node.querySelector('.li').href = `https://www.linkedin.com/sharing/share-offsite/?url=${url}`;
+      node.querySelector('.rd').href = `https://www.reddit.com/submit?url=${url}&title=${text}`;
+      node.querySelector('.copy').addEventListener('click', async () => {
+        try{ await navigator.clipboard.writeText(decodeURIComponent(url));
+             node.querySelector('.copy').textContent='تم النسخ';
+             setTimeout(()=>node.querySelector('.copy').textContent='نسخ الرابط',1500);
+        }catch(e){ alert('تعذر النسخ التلقائي — انسخ الرابط يدويًا: '+decodeURIComponent(url)); }
+      });
+
+      $grid.appendChild(node);
+    });
+    renderPager();
+  }
+
+  function renderPager(){
+    const pages = Math.ceil(videos.length / pageSize);
+    $pager.innerHTML = '';
+    for(let i=1;i<=pages;i++){
+      const li = document.createElement('li');
+      li.className = 'page-item' + (i===current ? ' active' : '');
+      li.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+      li.addEventListener('click', (e)=>{e.preventDefault(); renderPage(i); window.scrollTo({top:0,behavior:'smooth'});});
+      $pager.appendChild(li);
+    }
+  }
+
+  // Play on watermark click — minimal: re-set src with autoplay=1, hide overlay
+  $grid.addEventListener('click', (e)=>{
+    const wm = e.target.closest('.wm');
+    if(!wm) return;
+    const wrap = wm.parentElement;
+    const iframe = wrap.querySelector('iframe');
+    const base = iframe.src || iframe.dataset.src || '';
+    const sep  = base.includes('?') ? '&' : '?';
+    if(!/autoplay=1/.test(base)) iframe.src = base + sep + 'autoplay=1';
+    wm.classList.add('d-none');
+  });
+
+  // Init
+  renderPage(1);
+  </script>
+</body>
+</html>
+
